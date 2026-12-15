@@ -4,8 +4,8 @@ import "math"
 
 // Accumulate 累加非负数量，溢出时饱和；最终进度由组件限制到目标值。
 func Accumulate(current Instance, event Event) (int64, bool) {
-	count := event.GetCount()
-	progress := current.GetProgress()
+	count := event.Count
+	progress := current.Progress
 	if count <= 0 {
 		return progress, false
 	}
@@ -17,19 +17,19 @@ func Accumulate(current Instance, event Event) (int64, bool) {
 
 // Maximum 记录历史最大状态值。
 func Maximum(current Instance, event Event) (int64, bool) {
-	return max(current.GetProgress(), event.GetCount()), event.GetCount() >= 0
+	return max(current.Progress, event.Count), event.Count >= 0
 }
 
 // Current 使用事件提供的当前状态值，完成前允许进度降低。
 func Current(_ Instance, event Event) (int64, bool) {
-	return event.GetCount(), event.GetCount() >= 0
+	return event.Count, event.Count >= 0
 }
 
 // AccumulateMatch 在事件参数精确匹配任务首个条件参数时累加，不隐式使用零值通配。
 func AccumulateMatch(current Instance, event Event) (int64, bool) {
 	parameter, ok := current.Param(0)
-	if !ok || parameter != event.GetParam() {
-		return current.GetProgress(), false
+	if !ok || parameter != event.Param {
+		return current.Progress, false
 	}
 	return Accumulate(current, event)
 }

@@ -188,7 +188,7 @@ p.Daily.tasks.Close() // 不存盘、不删存档；State 由玩家文档保存
 | `Hub.Attach / Detach / Publish / Refresh` | 挂载、卸载组件，向所有挂载组件分发事件或检查刷新 |
 | `Change.FinishedNow()` | 本次变化是否让任务达成（含 Add、Reset 时直接达成） |
 
-生成的 `GetXxx/SetXxx` 只是字段访问，Set 不校验、不退订、不通知。Bind 之后通过组件方法修改任务。
+可以直接读取任务字段。Bind 之后通过组件方法修改任务，以更新订阅并触发通知。
 
 ## 行为边界
 
@@ -211,13 +211,11 @@ p.Daily.tasks.Close() // 不存盘、不删存档；State 由玩家文档保存
 | `Current` | 使用非负 Count，完成前允许下降 |
 | `Once` | 收到事件就把进度设为 1，配合 `Target=1` |
 
-## 生成与验证
+## 验证
 
 在 tree 根目录：
 
 ```sh
-make tools-build # 首次或生成工具源码更新后执行
-make accessor deepcopy
 go test -race ./comm ./task
 go test ./task -run '^$' -bench Task -benchmem
 ```

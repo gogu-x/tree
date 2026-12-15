@@ -2,6 +2,8 @@
 
 package task
 
+import "slices"
+
 // Status 表示任务实例的持久化状态。
 type Status uint8
 
@@ -93,10 +95,6 @@ func (r ClaimResult) String() string {
 }
 
 // Instance 保存一个任务实例，不存储配置副本和事件回调。
-// +deepcopy-gen=true
-//
-//go:generate make -C .. accessor GEN_DIR=task STRUCTS="Instance State Event Change"
-//go:generate make -C .. deepcopy GEN_DIR=task
 type Instance struct {
 	ID       uint64  `bson:"id"`                  // 系统内唯一的实例编号，由系统分配；常见做法是直接使用配置编号。
 	ConfigID uint32  `bson:"config_id,omitempty"` // 系统自己的配置编号，库不读取，供发奖、展示时查表。
@@ -116,11 +114,35 @@ func (i Instance) Param(index int) (int64, bool) {
 	return i.Params[index], true
 }
 
+// DeepCopy 复制任务实例和条件参数，供查询和快照使用。
+func (i *Instance) DeepCopy() *Instance {
+	if i == nil {
+		return nil
+	}
+	clone := *i
+	clone.Params = slices.Clone(i.Params)
+	return &clone
+}
+
 // State 是一个系统的任务存档，随宿主文档加载和存盘；空任务集合不预先分配。
-// +deepcopy-gen=true
 type State struct {
 	Tasks      map[uint64]*Instance `bson:"tasks,omitempty"`       // 系统持有的任务实例。
 	CycleStart int64                `bson:"cycle_start,omitempty"` // 最近一次刷新所在周期的开始时间，仅 WithPeriod 的系统使用。
+}
+
+// DeepCopy 复制任务存档，使快照中的任务独立于当前进度。
+func (s *State) DeepCopy() *State {
+	if s == nil {
+		return nil
+	}
+	clone := *s
+	if s.Tasks != nil {
+		clone.Tasks = make(map[uint64]*Instance, len(s.Tasks))
+		for id, instance := range s.Tasks {
+			clone.Tasks[id] = instance.DeepCopy()
+		}
+	}
+	return &clone
 }
 
 // Event 是服务端发布的任务事件，不直接接受客户端提供的进度。
