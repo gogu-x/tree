@@ -211,13 +211,13 @@ p.Daily.tasks.Close() // 不存盘、不删存档；State 由玩家文档保存
 | `Current` | 使用非负 Count，完成前允许下降 |
 | `Once` | 收到事件就把进度设为 1，配合 `Target=1` |
 
-## 验证
-
-访问方法（`*_accessors.go`）和 `deepcopy.go` 均为手写代码，修改 `Instance`、`State`、`Event`、`Change` 字段时同步维护。
+## 生成与验证
 
 在 tree 根目录：
 
 ```sh
+make tools-build # 首次或生成工具源码更新后执行
+make accessor deepcopy
 go test -race ./comm ./task
 go test ./task -run '^$' -bench Task -benchmem
 ```
