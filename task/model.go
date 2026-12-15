@@ -93,10 +93,6 @@ func (r ClaimResult) String() string {
 }
 
 // Instance 保存一个任务实例，不存储配置副本和事件回调。
-// +deepcopy-gen=true
-//
-//go:generate make -C .. accessor GEN_DIR=task STRUCTS="Instance State Event Change"
-//go:generate make -C .. deepcopy GEN_DIR=task
 type Instance struct {
 	ID       uint64  `bson:"id"`                  // 系统内唯一的实例编号，由系统分配；常见做法是直接使用配置编号。
 	ConfigID uint32  `bson:"config_id,omitempty"` // 系统自己的配置编号，库不读取，供发奖、展示时查表。
@@ -117,7 +113,6 @@ func (i Instance) Param(index int) (int64, bool) {
 }
 
 // State 是一个系统的任务存档，随宿主文档加载和存盘；空任务集合不预先分配。
-// +deepcopy-gen=true
 type State struct {
 	Tasks      map[uint64]*Instance `bson:"tasks,omitempty"`       // 系统持有的任务实例。
 	CycleStart int64                `bson:"cycle_start,omitempty"` // 最近一次刷新所在周期的开始时间，仅 WithPeriod 的系统使用。
